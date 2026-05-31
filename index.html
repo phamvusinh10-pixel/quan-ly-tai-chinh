@@ -425,9 +425,6 @@
             <button id="btn-slide2" class="slide-btn" onclick="scrollToPage('slide2')">
                 <span class="material-icons-round">grid_on</span> Trang 2: Số Chi Tiết
             </button>
-            <button id="btn-slide3" class="slide-btn" onclick="scrollToPage('slide3')">
-                <span class="material-icons-round">calendar_month</span> Trang 3: Lịch Âm Dương
-            </button>
         </div>
 
         <div class="time-filters">
@@ -600,34 +597,6 @@
                     <tfoot>
                         <tr class="row-summary" id="row-totals"></tr>
                     </tfoot>
-                </table>
-            </div>
-        </div>
-
-        <!-- TRANG 3: LỊCH ÂM DƯƠNG -->
-        <div id="slide3" class="slide-page">
-            <div class="slide-header">
-                <h1><span class="material-icons-round" style="color:#8b5cf6">calendar_month</span> Bảng Lịch Âm Dương <span class="time-title">Tháng 5/2026</span></h1>
-                <p>Xem lịch âm và lịch dương tương ứng để quản lý sự kiện theo truyền thống Việt</p>
-            </div>
-            <div class="lunar-calendar-wrapper">
-                <table class="lunar-calendar-table" id="lunar-calendar-table">
-                    <thead>
-                        <tr>
-                            <th colspan="4" style="background: linear-gradient(90deg, #8b5cf6, #d946ef); color: white; padding: 12px; border-radius: 12px 12px 0 0;">
-                                <span id="lunar-month-display">Tháng 5 Âm Lịch - 2026 Dương Lịch</span>
-                            </th>
-                        </tr>
-                        <tr>
-                            <th>Ngày Dương</th>
-                            <th>Thứ</th>
-                            <th>Ngày Âm</th>
-                            <th>Ghi Chú</th>
-                        </tr>
-                    </thead>
-                    <tbody id="lunar-calendar-body">
-                        <!-- JS sẽ tự động tạo nội dung -->
-                    </tbody>
                 </table>
             </div>
         </div>
@@ -1098,7 +1067,6 @@
             lastChartYear = year;
         }
         renderMiniCalendar(month, year);
-        renderLunarCalendar(month, year);
 
         const currentMonthData = (financialDatabase[year] && financialDatabase[year][month]) ? financialDatabase[year][month] : {};
         let colTotals = { anuong: 0, dichuyen: 0, giaitri: 0, muasam: 0, tietkiem: 0, totalExpense: 0, mb: 0, shinhan: 0, tienmat: 0 };
@@ -1189,21 +1157,6 @@
     }
 
     // LUNAR CALENDAR CONVERSION
-    const lunarFestivals = {
-        '1-1': { lunar: '1/1', name: 'Tết Nguyên Đán', type: 'holiday' },
-        '1-15': { lunar: '15/1', name: 'Tết Nguyên Tiêu', type: 'festival' },
-        '2-10': { lunar: '10/2', name: 'Ngày Bánh Chưng', type: 'festival' },
-        '3-3': { lunar: '3/3', name: 'Lễ Tây Sơn', type: 'festival' },
-        '4-8': { lunar: '8/4', name: 'Lễ Phật Đản', type: 'festival' },
-        '5-5': { lunar: '5/5', name: 'Tết Đoan Ngọ', type: 'festival' },
-        '6-15': { lunar: '15/6', name: 'Tết Trung Thu', type: 'holiday' },
-        '7-15': { lunar: '15/7', name: 'Lễ Ma Mãn', type: 'festival' },
-        '8-15': { lunar: '15/8', name: 'Tết Trung Thu', type: 'holiday' },
-        '9-9': { lunar: '9/9', name: 'Lễ Tứ Bát', type: 'festival' },
-        '10-1': { lunar: '1/10', name: 'Lễ Tôn Giáo', type: 'festival' },
-        '12-30': { lunar: '30/12', name: 'Tết Cổ Truyền', type: 'holiday' }
-    };
-
     // More accurate lunar calendar lookup for 2026
     const lunarCalendarData2026 = {
         '1': { start_day: 20, start_lunar: 25, days: 30 }, // Jan 20 = 25/12 Âm
@@ -1282,47 +1235,6 @@
         }
         
         return { day: Math.max(1, lunarDay), month: lunarMonth, year: lunarYear };
-    }
-
-    function getDayOfWeek(day, month, year) {
-        const days = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-        return days[new Date(year, month - 1, day).getDay()];
-    }
-
-    function renderLunarCalendar(month, year) {
-        const tbody = document.getElementById('lunar-calendar-body');
-        tbody.innerHTML = '';
-        
-        const maxDays = daysInMonth(month, year);
-        const monthText = month < 10 ? `0${month}` : month;
-        
-        document.getElementById('lunar-month-display').innerText = `Tháng ${month} Âm Lịch - ${year} Dương Lịch`;
-
-        for (let day = 1; day <= maxDays; day++) {
-            const tr = document.createElement('tr');
-            const lunar = solarToLunar(day, month, year);
-            const dayOfWeek = getDayOfWeek(day, month, year);
-            const festivalKey = `${lunar.month}-${lunar.day}`;
-            
-            let festivalInfo = '';
-            if (lunarFestivals[festivalKey]) {
-                const fest = lunarFestivals[festivalKey];
-                const badgeClass = fest.type === 'holiday' ? 'lunar-holiday' : 'lunar-festival';
-                festivalInfo = `<span class="${badgeClass}">${fest.name}</span>`;
-            }
-
-            const dayStr = day < 10 ? `0${day}` : day;
-            const lunarDayStr = lunar.day < 10 ? `0${lunar.day}` : lunar.day;
-            const lunarMonthStr = lunar.month < 10 ? `0${lunar.month}` : lunar.month;
-
-            tr.innerHTML = `
-                <td>${dayStr}/${monthText}</td>
-                <td>${dayOfWeek}</td>
-                <td><span class="lunar-date">${lunarDayStr}/${lunarMonthStr}</span></td>
-                <td>${festivalInfo}</td>
-            `;
-            tbody.appendChild(tr);
-        }
     }
 
     window.onload = function() { setFormMode('expense'); renderAllData(); };
